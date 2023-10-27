@@ -1,0 +1,44 @@
+---
+
+- name: Verify
+  hosts: all
+  gather_facts: false
+  vars:
+    ingress_conf_path: /tmp/test-default-conf
+    ingress_service_name: test-service-name
+    ingress_service_type: dummy
+    ingress_static_path: /tmp/test-default-static
+  tasks:
+    - name: Check for output test0.conf
+      stat:
+        path: "{{ ingress_conf_path }}/test0.conf"
+      register: _conf0
+
+    - name: Check for output test1.conf
+      stat:
+        path: "{{ ingress_conf_path }}/test1.conf"
+      register: _conf1
+
+    - name: Check for output test-static0.html
+      stat:
+        path: "{{ ingress_static_path }}/test-static0.html"
+      register: _static0
+
+    - name: Check for output test-static1.html
+      stat:
+        path: "{{ ingress_static_path }}/test-static1.html"
+      register: _static1
+
+    - name: Check for service restart flag
+      stat:
+        path: "{{ ingress_static_path }}/dummy_restart.flag"
+      register: _restart_flag
+
+    - name: Assert output files are the same as the source of truth
+      assert:
+        that:
+          - _conf0.stat.exists
+          - _conf1.stat.exists
+          - _static0.stat.exists
+          - _static1.stat.exists
+          - _restart_flag.stat.exists

@@ -1,0 +1,4 @@
+---
+
+- name: restart_ingress_service
+  include_tasks: handlers/restart.yml

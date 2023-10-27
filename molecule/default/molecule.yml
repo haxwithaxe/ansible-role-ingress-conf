@@ -1,0 +1,34 @@
+---
+dependency:
+  name: galaxy
+driver:
+  name: docker
+platforms:
+  - name: debian-12
+    image: geerlingguy/docker-debian12-ansible
+    pre_build_image: true
+  - name: ubuntu-22.04
+    image: geerlingguy/docker-ubuntu2204-ansible
+    pre_build_image: true
+provisioner:
+  name: ansible
+verifier:
+  name: ansible
+lint: |
+  set -e
+  yamllint . -c .yamllint
+  #ansible-lint -c .ansible-lint
+#scenario:
+#  test_sequence:
+#    - dependency
+#    - lint
+#    - cleanup
+#    - destroy
+#    - syntax
+#    - create
+#    - prepare
+#    - converge
+#    - side_effect
+#    - verify
+#    - cleanup
+#    - destroy

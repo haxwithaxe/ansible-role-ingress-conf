@@ -1,0 +1,21 @@
+---
+
+- name: Converge
+  hosts: all
+  vars:
+    ingress_conf_path: /tmp/test-default-conf
+    ingress_service_name: test-service-name
+    ingress_service_type: dummy
+    ingress_static_path: /tmp/test-default-static
+  roles:
+    - name: Test basic functionality
+      role: haxwithaxe.ingress_conf
+      vars:
+        ingress_conf_files:
+          - name: test0.conf
+        ingress_conf_templates:
+          - name: test1.conf
+        ingress_static_files:
+          - name: test-static0.html
+        ingress_static_templates:
+          - name: test-static1.html

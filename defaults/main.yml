@@ -1,0 +1,7 @@
+---
+
+ingress_conf_files: []
+ingress_conf_templates: []
+ingress_service_type: docker-service
+ingress_static_files: []
+ingress_static_templates: []
