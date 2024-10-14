@@ -23,7 +23,7 @@ ingress_http_external_prod_port: 80
 ingress_https_external_prod_port: 443
 _ingress_conf_default_ingress_ports:
   listen:
-    ingress_http: "{{ ingress_http_listen_port }}"
+    ingress_http:  "{{ ingress_http_listen_port }}"
     ingress_https: "{{ ingress_https_listen_port }}"
   development:
     ingress_http: "{{ ingress_http_external_dev_port }}"

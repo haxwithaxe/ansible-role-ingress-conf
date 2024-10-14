@@ -13,32 +13,49 @@
       stat:
         path: "{{ ingress_conf_path }}/test0.conf"
       register: _conf0
+      failed_when: not _conf0.stat.exists
 
     - name: Check for output test1.conf
       stat:
         path: "{{ ingress_conf_path }}/test1.conf"
       register: _conf1
+      failed_when: not _conf1.stat.exists
 
     - name: Check for output test-static0.html
       stat:
         path: "{{ ingress_static_path }}/test-static0.html"
       register: _static0
+      failed_when: not _static0.stat.exists
 
     - name: Check for output test-static1.html
       stat:
         path: "{{ ingress_static_path }}/test-static1.html"
       register: _static1
+      failed_when: not _static1.stat.exists
 
     - name: Check for service restart flag
       stat:
         path: "{{ ingress_static_path }}/dummy_restart.flag"
       register: _restart_flag
+      failed_when: not _restart_flag.stat.exists
 
-    - name: Assert output files are the same as the source of truth
+    - name: Check for output test-app-ingress.conf
+      stat:
+        path: "{{ ingress_conf_path }}/test-app-ingress.conf"
+      register: _ingress_conf
+      failed_when: not _ingress_conf.stat.exists
+
+    - name: DEBUG
+      shell: "cat {{ ingress_conf_path }}/test-app-ingress.conf"
+      register: _debug
+
+    - name: DEBUG
+      debug: var=_debug
+
+    - debug: var=_ingress_conf.stat.checksum
+
+    - name: Assert config from default template is correct
       assert:
         that:
-          - _conf0.stat.exists
-          - _conf1.stat.exists
-          - _static0.stat.exists
-          - _static1.stat.exists
-          - _restart_flag.stat.exists
+          - _ingress_conf.stat.checksum == "1184c8a05fe2aa0a8353de235d7a8204d2460bbd"
+

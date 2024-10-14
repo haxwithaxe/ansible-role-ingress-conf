@@ -82,7 +82,7 @@ server {
 {{ location.body | default('# No body given to haxwithaxe.ingress_conf') }}
 # End location body
 {%          endif %}  {# end if location.proxy ... #}
-    }
+}
 {%      endfor %}  {# end for location in ... #}
 
 }

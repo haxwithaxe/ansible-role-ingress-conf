@@ -11,11 +11,29 @@
     - name: Test basic functionality
       role: haxwithaxe.ingress_conf
       vars:
+        ingress_ports:
+          listen:
+            http: 8080
+            ingress_http: 80
+            ingress_https: 443
+          production:
+            http: 8080
+            ingress_http: 80
+            ingress_https: 443
+          development:
+            http: 18080
+            ingress_http: 180
+            ingress_https: 1443
+        ingress_conf_app_name: test-app
         ingress_conf_files:
           - name: test0.conf
         ingress_conf_templates:
           - name: test1.conf
+          - name: default
         ingress_static_files:
           - name: test-static0.html
         ingress_static_templates:
           - name: test-static1.html
+        ingress_conf_locations:
+          - path: /
+            proxy: true

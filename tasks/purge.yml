@@ -1,0 +1,17 @@
+---
+
+- name: Remove ingress conf files
+  become: yes
+  file:
+    path: "{{ ingress_conf_path }}/{{ item.name }}"
+    state: absent
+  loop: "{{ ingress_conf_files + ingress_conf_templates }}"
+  notify:
+    - restart_ingress_service
+
+- name: Remove ingress static files
+  become: yes
+  file:
+    path: "{{ ingress_static_path }}/{{ item.name }}"
+    state: absent
+  loop: "{{ ingress_static_files + ingress_static_templates }}"

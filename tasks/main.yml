@@ -25,25 +25,25 @@
   tags: always
   set_fact: 
     _ingress_conf_listen_ports_ingress_http: "{{ ingress_ports.listen.ingress_http or ingress_http_listen_port }}"
-  when: "ingress_ports.listen.ingress_http is defined and 'omit' not in ingress_ports.listen.ingress_http"
+  when: "ingress_ports.listen.ingress_http is defined and 'omit' not in (ingress_ports.listen.ingress_http | string)"
 
 - name: Set listen http port
   tags: always
   set_fact:
     _ingress_conf_listen_ports_ingress_http: "{{ ingress_http_listen_port }}"
-  when: "not (ingress_ports.listen.ingress_http | default(false)) or 'omit' in ingress_ports.listen.ingress_http"
+  when: "not (ingress_ports.listen.ingress_http | default(false)) or 'omit' in (ingress_ports.listen.ingress_http | string)" 
 
 - name: Set listen https port
   tags: always
   set_fact: 
     _ingress_conf_listen_ports_ingress_https: "{{ ingress_ports.listen.ingress_https or ingress_https_listen_port }}"
-  when: "ingress_ports.listen.ingress_https is defined and 'omit' not in ingress_ports.listen.ingress_https"
+  when: "ingress_ports.listen.ingress_https is defined and 'omit' not in (ingress_ports.listen.ingress_https | string)"
 
 - name: Set listen https port
   tags: always
   set_fact:
     _ingress_conf_listen_ports_ingress_https: "{{ ingress_https_listen_port }}"
-  when: "not (ingress_ports.listen.ingress_https | default(false)) or 'omit' in ingress_ports.listen.ingress_https"
+  when: "not (ingress_ports.listen.ingress_https | default(false)) or 'omit' in (ingress_ports.listen.ingress_https | string)"
 
 - name: Set ingress listen ports
   tags: always
@@ -65,25 +65,25 @@
       tags: always
       set_fact: 
         _ingress_conf_external_ports_ingress_http: "{{ ingress_ports.development.ingress_http or ingress_http_external_dev_port }}"
-      when: "ingress_ports.development.ingress_http is defined and 'omit' not in ingress_ports.development.ingress_http"
+      when: "ingress_ports.development.ingress_http is defined and 'omit' not in (ingress_ports.development.ingress_http | string)"
 
     - name: Set development http port
       tags: always
       set_fact:
         _ingress_conf_external_ports_ingress_http: "{{ ingress_http_external_dev_port }}"
-      when: "not (ingress_ports.development.ingress_http | default(false)) or 'omit' in ingress_ports.development.ingress_http"
+      when: "not (ingress_ports.development.ingress_http | default(false)) or 'omit' in (ingress_ports.development.ingress_http | string)"
 
     - name: Set development https port
       tags: always
       set_fact: 
         _ingress_conf_external_ports_ingress_https: "{{ ingress_ports.development.ingress_https or ingress_https_external_dev_port }}"
-      when: "ingress_ports.development.ingress_https is defined and 'omit' not in ingress_ports.development.ingress_https"
+      when: "ingress_ports.development.ingress_https is defined and 'omit' not in (ingress_ports.development.ingress_https | string)"
 
     - name: Set development https port
       tags: always
       set_fact:
         _ingress_conf_external_ports_ingress_https: "{{ ingress_https_external_dev_port }}"
-      when: "not (ingress_ports.development.ingress_https | default(false)) or 'omit' in ingress_ports.development.ingress_https"
+      when: "not (ingress_ports.development.ingress_https | default(false)) or 'omit' in (ingress_ports.development.ingress_https | string)"
 
     - name: Set ingress development ports
       tags: always
@@ -104,25 +104,25 @@
       tags: always
       set_fact: 
         _ingress_conf_external_ports_ingress_http: "{{ ingress_ports.production.ingress_http or ingress_http_external_prod_port }}"
-      when: "ingress_ports.production.ingress_http is defined and 'omit' not in ingress_ports.production.ingress_http"
+      when: "ingress_ports.production.ingress_http is defined and 'omit' not in (ingress_ports.production.ingress_http | string)"
 
     - name: Set production http port
       tags: always
       set_fact:
         _ingress_conf_external_ports_ingress_http: "{{ ingress_http_external_prod_port }}"
-      when: "not (ingress_ports.production.ingress_http | default(false)) or 'omit' in ingress_ports.production.ingress_http"
+      when: "not (ingress_ports.production.ingress_http | default(false)) or 'omit' in (ingress_ports.production.ingress_http | string)"
 
     - name: Set production https port
       tags: always
       set_fact: 
         _ingress_conf_external_ports_ingress_https: "{{ ingress_ports.production.ingress_https or ingress_https_external_prod_port }}"
-      when: "ingress_ports.production.ingress_https is defined and 'omit' not in ingress_ports.production.ingress_https"
+      when: "ingress_ports.production.ingress_https is defined and 'omit' not in (ingress_ports.production.ingress_https | string)"
 
     - name: Set production https port
       tags: always
       set_fact:
         _ingress_conf_external_ports_ingress_https: "{{ ingress_https_external_prod_port }}"
-      when: "not (ingress_ports.production.ingress_https | default(false)) or 'omit' in ingress_ports.production.ingress_https"
+      when: "not (ingress_ports.production.ingress_https | default(false)) or 'omit' in (ingress_ports.production.ingress_https | string)"
 
     - name: Set ingress production ports
       tags: always
