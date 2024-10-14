@@ -2,17 +2,17 @@
 
 - name: Restart ingress service for type 'system'
   service:
-    name: "{{ ingress_service_name }}"
+    name: "{{ ingress_conf_service_name | default(ingress_service_name) }}"
     state: restarted
   when: ingress_service_type == 'system'
 
 - name: Restart ingress service for type 'docker-service'
-  shell: "docker service update --force {{ ingress_service_name }}"
+  shell: "docker service update --force {{ ingress_conf_service_name | default(ingress_service_name) }}"
   when: ingress_service_type == 'docker-service'
 
 - name: Restart ingress service for type 'docker-container'
   community.docker.docker_container:
-    name: "{{ ingress_service_name }}"
+    name: "{{ ingress_conf_service_name | default(ingress_service_name) }}"
     restart: yes
     state: started
   when: ingress_service_type == 'docker-container'
@@ -20,6 +20,6 @@
 # For the purposes of testing
 - name: Restart a dummy service for type 'dummy'
   copy:
-    content: "Restarted {{ ingress_service_name }} at {{ ansible_date_time.iso8601 }}" 
+    content: "Restarted {{ ingress_conf_service_name | default(ingress_service_name) }} at {{ ansible_date_time.iso8601 }}" 
     dest: "{{ ingress_static_path }}/dummy_restart.flag"
   when: ingress_service_type == 'dummy'
