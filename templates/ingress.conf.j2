@@ -1,0 +1,89 @@
+{% if ingress_conf_http_block %}
+server {
+
+    listen {{ listen_ports.ingress_http }};
+    listen [::]:{{ listen_ports.ingress_http }};
+
+{%      if ingress_conf_domains %}
+    server_name {{ ingress_conf_domains | join(' ') }}
+{%      else %}
+    server_name {{ ingress_conf_app_name }}.*;
+{%      endif %}
+
+{%      if ingress_conf_redirect_http_to_https %}
+    location / {
+        return 301 https://$http_host$request_uri$is_args$query_string;
+    }
+{%      elif ingress_conf_locations_http_only %}
+    {{ ingress_conf_server_options_http_only }}
+{%          for location in ingress_conf_locations_http_only %}
+    location {{ location.path }} {
+        set $app  {{ ingress_conf_ingress_target | default(ingress_conf_app_name) }}:{{ listen_ports.http | default(listen_ports.app_http) }};
+# Begin location body
+{{ location.body | default('# No body given to haxwithaxe.ingress_conf') }}
+# End location body
+    }
+{%          endfor %}  {# end for location in ingress_conf_locations_http_only #}
+{%      else %}
+    {{ ingress_conf_server_options }}
+{%          for location in ingress_conf_locations %}
+    location {{ location.path }} {
+        set $app  {{ ingress_conf_ingress_target | default(ingress_conf_app_name) }}:{{ listen_ports.http | default(listen_ports.app_http) }};
+# Begin location body
+{{ location.body | default('# No body given to haxwithaxe.ingress_conf') }}
+# End location body
+    }
+{%          endfor %}  {# end for location in ingress_conf_locations #}
+{%      endif %}  {# end if ingress_conf_redirect_http_to_https #}
+
+}
+{% endif %}  {# end if ingress_conf_http_block #}
+
+{% if ingress_conf_https_block %}
+server {
+
+    listen {{ listen_ports.ingress_https }} ssl;
+    listen [::]:{{ listen_ports.ingress_https }} ssl;
+
+{%      if ingress_conf_domains %}
+    server_name {{ ingress_conf_domains | join(' ') }}
+{%      else %}
+    server_name {{ ingress_conf_subdomain | default(ingress_conf_app_name) }}.*;
+{%      endif %}
+
+    {{ ingress_conf_server_options }}
+{%      for location in ingress_conf_locations %}
+    location {{ location.path }} {
+        set $app  {{ ingress_conf_ingress_target | default(ingress_conf_app_name) }}:{{ listen_ports.http | default(listen_ports.app_http) }};
+{%          if location.proxy | default(false) %}
+        proxy_pass {{ location.proxy.scheme | default('http') }}://$app;
+{%              if location.proxy.set_headers | default(false) %}
+{%                  for key, value in location.proxy.set_headers.items() %}
+
+        proxy_set_header {{ key }} {{ value }};
+{%                  endfor %}
+{%              else %}
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+{%              endif %}  {# end if location.proxy.set_headers ... #}
+{%              for http_version in location.proxy.http_versions | default([]) %}
+
+        proxy_http_version {{ http_version.version }};
+{%                  if http_version.set_headers | default(false) %}
+{%                      for key, value in http_version.set_headers.items() %}
+        proxy_set_header {{ key }} {{ value }};
+{%                      endfor %}
+{%                  endif %}
+{%              endfor %}  {# end for http_version in ... #}
+{%          else %}
+# Begin location body
+{{ location.body | default('# No body given to haxwithaxe.ingress_conf') }}
+# End location body
+{%          endif %}  {# end if location.proxy ... #}
+    }
+{%      endfor %}  {# end for location in ... #}
+
+}
+{% endif %}  {# end if ingress_conf_https_block #}

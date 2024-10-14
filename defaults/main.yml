@@ -1,7 +1,34 @@
 ---
 
+ingress_conf_domains: []
 ingress_conf_files: []
+ingress_conf_http_block: true
+ingress_conf_https_block: true
+ingress_conf_server_options_http_only: ''
+ingress_conf_server_options: ''
+ingress_conf_locations: []
+ingress_conf_locations_http_only: []
+ingress_conf_redirect_http_to_https: true
+ingress_conf_state: present
 ingress_conf_templates: []
-ingress_service_type: docker-service
+ingress_service_type: docker-container
 ingress_static_files: []
 ingress_static_templates: []
+ingress_is_development: false
+ingress_http_listen_port: 80
+ingress_https_listen_port: 443
+ingress_http_external_dev_port: 20080
+ingress_https_external_dev_port: 20443
+ingress_http_external_prod_port: 80
+ingress_https_external_prod_port: 443
+_ingress_conf_default_ingress_ports:
+  listen:
+    ingress_http: "{{ ingress_http_listen_port }}"
+    ingress_https: "{{ ingress_https_listen_port }}"
+  development:
+    ingress_http: "{{ ingress_http_external_dev_port }}"
+    ingress_https: "{{ ingress_https_external_dev_port }}"
+  production:
+    ingress_http: "{{ ingress_http_external_prod_port }}"
+    ingress_https: "{{ ingress_https_external_prod_port }}"
+ingress_ports: _default_ingress_ports

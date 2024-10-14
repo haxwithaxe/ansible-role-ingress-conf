@@ -1,57 +1,232 @@
 ---
 
+- name: Set variables if dev environment
+  tags: always
+  set_fact:
+    env_suffix: "_dev"
+    env_prefix: "dev_"
+  when: ingress_is_development
+
+- name: Set variables if production environment
+  tags: always
+  set_fact:
+    env_suffix: ""
+    env_prefix: ""
+  when: not ingress_is_development
+
+- name: Set path variables
+  tags: always
+  set_fact:
+    ingress_conf_path: "{{ ingress_conf_path }}{{ env_suffix }}"
+    ingress_static_path: "{{ ingress_static_path }}{{ env_suffix }}"
+
+## Listen (container side) ports
+- name: Set listen http port
+  tags: always
+  set_fact: 
+    _ingress_conf_listen_ports_ingress_http: "{{ ingress_ports.listen.ingress_http or ingress_http_listen_port }}"
+  when: "ingress_ports.listen.ingress_http is defined and 'omit' not in ingress_ports.listen.ingress_http"
+
+- name: Set listen http port
+  tags: always
+  set_fact:
+    _ingress_conf_listen_ports_ingress_http: "{{ ingress_http_listen_port }}"
+  when: "not (ingress_ports.listen.ingress_http | default(false)) or 'omit' in ingress_ports.listen.ingress_http"
+
+- name: Set listen https port
+  tags: always
+  set_fact: 
+    _ingress_conf_listen_ports_ingress_https: "{{ ingress_ports.listen.ingress_https or ingress_https_listen_port }}"
+  when: "ingress_ports.listen.ingress_https is defined and 'omit' not in ingress_ports.listen.ingress_https"
+
+- name: Set listen https port
+  tags: always
+  set_fact:
+    _ingress_conf_listen_ports_ingress_https: "{{ ingress_https_listen_port }}"
+  when: "not (ingress_ports.listen.ingress_https | default(false)) or 'omit' in ingress_ports.listen.ingress_https"
+
+- name: Set ingress listen ports
+  tags: always
+  vars:
+    _ingress_conf_base_listen_ports:
+      ingress_http: "{{ _ingress_conf_listen_ports_ingress_http }}"
+      ingress_https: "{{ _ingress_conf_listen_ports_ingress_https }}"
+  set_fact:
+    listen_ports: "{{ _ingress_conf_default_ingress_ports.listen
+      | combine(ingress_ports.listen, recursive=true) 
+      | combine(_ingress_conf_base_listen_ports) }}"
+
+## External (host side) ports
+# Development environment ports
+- name: Setup development ports
+  when: ingress_is_development
+  block:
+    - name: Set development http port
+      tags: always
+      set_fact: 
+        _ingress_conf_external_ports_ingress_http: "{{ ingress_ports.development.ingress_http or ingress_http_external_dev_port }}"
+      when: "ingress_ports.development.ingress_http is defined and 'omit' not in ingress_ports.development.ingress_http"
+
+    - name: Set development http port
+      tags: always
+      set_fact:
+        _ingress_conf_external_ports_ingress_http: "{{ ingress_http_external_dev_port }}"
+      when: "not (ingress_ports.development.ingress_http | default(false)) or 'omit' in ingress_ports.development.ingress_http"
+
+    - name: Set development https port
+      tags: always
+      set_fact: 
+        _ingress_conf_external_ports_ingress_https: "{{ ingress_ports.development.ingress_https or ingress_https_external_dev_port }}"
+      when: "ingress_ports.development.ingress_https is defined and 'omit' not in ingress_ports.development.ingress_https"
+
+    - name: Set development https port
+      tags: always
+      set_fact:
+        _ingress_conf_external_ports_ingress_https: "{{ ingress_https_external_dev_port }}"
+      when: "not (ingress_ports.development.ingress_https | default(false)) or 'omit' in ingress_ports.development.ingress_https"
+
+    - name: Set ingress development ports
+      tags: always
+      vars:
+        _ingress_conf_base_external_ports:
+          ingress_http: "{{ _ingress_conf_external_ports_ingress_http }}"
+          ingress_https: "{{ _ingress_conf_external_ports_ingress_https }}"
+      set_fact:
+        external_ports: "{{ _ingress_conf_default_ingress_ports.development
+          | combine(ingress_ports.development, recursive=true) 
+          | combine(_ingress_conf_base_external_ports) }}"
+
+# Production environment ports
+- name: Setup production ports
+  when: not ingress_is_development
+  block:
+    - name: Set production http port
+      tags: always
+      set_fact: 
+        _ingress_conf_external_ports_ingress_http: "{{ ingress_ports.production.ingress_http or ingress_http_external_prod_port }}"
+      when: "ingress_ports.production.ingress_http is defined and 'omit' not in ingress_ports.production.ingress_http"
+
+    - name: Set production http port
+      tags: always
+      set_fact:
+        _ingress_conf_external_ports_ingress_http: "{{ ingress_http_external_prod_port }}"
+      when: "not (ingress_ports.production.ingress_http | default(false)) or 'omit' in ingress_ports.production.ingress_http"
+
+    - name: Set production https port
+      tags: always
+      set_fact: 
+        _ingress_conf_external_ports_ingress_https: "{{ ingress_ports.production.ingress_https or ingress_https_external_prod_port }}"
+      when: "ingress_ports.production.ingress_https is defined and 'omit' not in ingress_ports.production.ingress_https"
+
+    - name: Set production https port
+      tags: always
+      set_fact:
+        _ingress_conf_external_ports_ingress_https: "{{ ingress_https_external_prod_port }}"
+      when: "not (ingress_ports.production.ingress_https | default(false)) or 'omit' in ingress_ports.production.ingress_https"
+
+    - name: Set ingress production ports
+      tags: always
+      vars:
+        _ingress_conf_base_external_ports:
+          ingress_http: "{{ _ingress_conf_external_ports_ingress_http }}"
+          ingress_https: "{{ _ingress_conf_external_ports_ingress_https }}"
+      set_fact:
+        external_ports: "{{ _ingress_conf_default_ingress_ports.production
+          | combine(ingress_ports.production, recursive=true) 
+          | combine(_ingress_conf_base_external_ports) }}"
+
+
 - name: Ensure ingress conf path exists
   file:
     path: "{{ ingress_conf_path }}"
     state: directory
-  when: ingress_conf_path != false
 
 - name: Ensure ingress static path exists
   file:
     path: "{{ ingress_static_path }}"
     state: directory
-  when: ingress_static_path != false
 
-- name: Install ingress conf files
-  copy:
-    src: "files/{{ item.name }}"
-    dest: "{{ ingress_conf_path }}/{{ item.name }}"
-    owner: "{{ item.owner | default('root') }}"
-    group: "{{ item.group | default( item.owner | default('root') ) }}"
-    mode: "{{ item.mode | default('0600') }}"
-  no_log: "{{ item.no_log | default(false) }}"
-  loop: "{{ ingress_conf_files | list }}"
-  notify:
-    - restart_ingress_service
+- name: Purge ingress configs
+  include_tasks: tasks/purge.yml
+  when: ingress_conf_state == 'absent'
 
-- name: Install ingress conf templates
-  template:
-    src: "templates/{{ item.name }}.j2"
-    dest: "{{ ingress_conf_path }}/{{ item.name }}"
-    owner: "{{ item.owner | default('root') }}"
-    group: "{{ item.group | default( item.owner | default('root') ) }}"
-    mode: "{{ item.mode | default('0600') }}"
-  no_log: "{{ item.no_log | default(false) }}"
-  loop: "{{ ingress_conf_templates }}"
-  notify:
-    - restart_ingress_service
+- name: Install ingress configs
+  become: yes
+  when: ingress_conf_state != 'absent'
+  block:
+    - name: Install ingress conf files
+      copy:
+        src: "files/{{ item.name }}"
+        dest: "{{ ingress_conf_path }}/{{ item.name }}"
+        owner: "{{ item.owner | default('root') }}"
+        group: "{{ item.group | default( item.owner | default('root') ) }}"
+        mode: "{{ item.mode | default('0600') }}"
+      no_log: "{{ item.no_log | default(false) }}"
+      when: item.state is not defined or item.state != 'absent'
+      loop: "{{ ingress_conf_files | list }}"
+      notify:
+        - restart_ingress_service
 
-- name: Install ingress static files
-  copy:
-    src: "files/{{ item.name }}"
-    dest: "{{ ingress_static_path }}/{{ item.name }}"
-    owner: "{{ item.owner | default('root') }}"
-    group: "{{ item.group | default( item.owner | default('root') ) }}"
-    mode: "{{ item.mode | default('0644') }}"
-  no_log: "{{ item.no_log | default(false) }}"
-  loop: "{{ ingress_static_files | list }}"
+    - name: Install ingress config from default template
+      template:
+        src: "templates/ingress.conf.j2"
+        dest: "{{ ingress_conf_path }}/{{ ingress_conf_app_name | default(app_name) }}-ingress.conf"
+        owner: "{{ item.owner | default('root') }}"
+        group: "{{ item.group | default( item.owner | default('root') ) }}"
+        mode: "{{ item.mode | default('0600') }}"
+      no_log: "{{ item.no_log | default(false) }}"
+      when: (item.state is not defined or item.state != 'absent') and item.name == 'default'
+      loop: "{{ ingress_conf_templates }}"
+      notify:
+        - restart_ingress_service
 
-- name: Install ingress static templates
-  template:
-    src: "templates/{{ item.name }}.j2"
-    dest: "{{ ingress_static_path }}/{{ item.name }}"
-    owner: "{{ item.owner | default('root') }}"
-    group: "{{ item.group | default( item.owner | default('root') ) }}"
-    mode: "{{ item.mode | default('0644') }}"
-  no_log: "{{ item.no_log | default(false) }}"
-  loop: "{{ ingress_static_templates | list }}"
+    - name: Install ingress conf templates
+      template:
+        src: "templates/{{ item.name }}.j2"
+        dest: "{{ ingress_conf_path }}/{{ item.name }}"
+        owner: "{{ item.owner | default('root') }}"
+        group: "{{ item.group | default( item.owner | default('root') ) }}"
+        mode: "{{ item.mode | default('0600') }}"
+      no_log: "{{ item.no_log | default(false) }}"
+      when: (item.state is not defined or item.state != 'absent') and item.name != 'default'
+      loop: "{{ ingress_conf_templates }}"
+      notify:
+        - restart_ingress_service
+
+    - name: Remove configs as required
+      file:
+        path: "{{ ingress_conf_path }}/{{ item.name }}"
+        state: absent
+      when: item.state is defined and item.state == 'absent'
+      loop: "{{ ingress_conf_files + ingress_conf_templates }}"
+      notify:
+        - restart_ingress_service
+
+    - name: Install ingress static files
+      copy:
+        src: "files/{{ item.name }}"
+        dest: "{{ ingress_static_path }}/{{ item.name }}"
+        owner: "{{ item.owner | default('root') }}"
+        group: "{{ item.group | default( item.owner | default('root') ) }}"
+        mode: "{{ item.mode | default('0644') }}"
+      no_log: "{{ item.no_log | default(false) }}"
+      when: item.state is not defined or item.state != 'absent'
+      loop: "{{ ingress_static_files | list }}"
+
+    - name: Install ingress static templates
+      template:
+        src: "templates/{{ item.name }}.j2"
+        dest: "{{ ingress_static_path }}/{{ item.name }}"
+        owner: "{{ item.owner | default('root') }}"
+        group: "{{ item.group | default( item.owner | default('root') ) }}"
+        mode: "{{ item.mode | default('0644') }}"
+      no_log: "{{ item.no_log | default(false) }}"
+      when: item.state is not defined or item.state != 'absent'
+      loop: "{{ ingress_static_templates | list }}"
+
+    - name: Remove ingress static files as required
+      file:
+        path: "{{ ingress_static_path }}/{{ item.name }}"
+        state: absent
+      when: item.state is defined and item.state == 'absent'
+      loop: "{{ ingress_static_files + ingress_static_templates }}"
