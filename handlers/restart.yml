@@ -11,10 +11,8 @@
   when: ingress_service_type == 'docker-service'
 
 - name: Restart ingress service for type 'docker-container'
-  community.docker.docker_container:
-    name: "{{ ingress_conf_service_name | default(ingress_service_name) }}"
-    restart: yes
-    state: started
+  ansible.builtin.command:
+    cmd: "docker restart {{ ingress_conf_service_name | default(ingress_service_name) }}"
   when: ingress_service_type == 'docker-container'
 
 # For the purposes of testing
