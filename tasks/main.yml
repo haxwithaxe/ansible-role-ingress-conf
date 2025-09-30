@@ -24,7 +24,7 @@
 - name: Set listen http port
   tags: always
   set_fact: 
-    _ingress_conf_listen_ports_ingress_http: "{{ ingress_ports.listen.ingress_http or ingress_http_listen_port }}"
+    _ingress_conf_listen_ports_ingress_http: "{{ ingress_ports.listen.ingress_http | default(ingress_http_listen_port) }}"
   when: "ingress_ports.listen.ingress_http is defined and 'omit' not in (ingress_ports.listen.ingress_http | string)"
 
 - name: Set listen http port
@@ -36,7 +36,7 @@
 - name: Set listen https port
   tags: always
   set_fact: 
-    _ingress_conf_listen_ports_ingress_https: "{{ ingress_ports.listen.ingress_https or ingress_https_listen_port }}"
+    _ingress_conf_listen_ports_ingress_https: "{{ ingress_ports.listen.ingress_https | default(ingress_https_listen_port) }}"
   when: "ingress_ports.listen.ingress_https is defined and 'omit' not in (ingress_ports.listen.ingress_https | string)"
 
 - name: Set listen https port
@@ -53,7 +53,7 @@
       ingress_https: "{{ _ingress_conf_listen_ports_ingress_https }}"
   set_fact:
     listen_ports: "{{ _ingress_conf_default_ingress_ports.listen
-      | combine(ingress_ports.listen, recursive=true) 
+      | combine(ingress_ports.listen | default({}), recursive=true) 
       | combine(_ingress_conf_base_listen_ports) }}"
 
 ## External (host side) ports
@@ -64,7 +64,7 @@
     - name: Set development http port
       tags: always
       set_fact: 
-        _ingress_conf_external_ports_ingress_http: "{{ ingress_ports.development.ingress_http or ingress_http_external_dev_port }}"
+        _ingress_conf_external_ports_ingress_http: "{{ ingress_ports.development.ingress_http | default(ingress_http_external_dev_port) }}"
       when: "ingress_ports.development.ingress_http is defined and 'omit' not in (ingress_ports.development.ingress_http | string)"
 
     - name: Set development http port
@@ -76,7 +76,7 @@
     - name: Set development https port
       tags: always
       set_fact: 
-        _ingress_conf_external_ports_ingress_https: "{{ ingress_ports.development.ingress_https or ingress_https_external_dev_port }}"
+        _ingress_conf_external_ports_ingress_https: "{{ ingress_ports.development.ingress_https | default(ingress_https_external_dev_port) }}"
       when: "ingress_ports.development.ingress_https is defined and 'omit' not in (ingress_ports.development.ingress_https | string)"
 
     - name: Set development https port
@@ -93,7 +93,7 @@
           ingress_https: "{{ _ingress_conf_external_ports_ingress_https }}"
       set_fact:
         external_ports: "{{ _ingress_conf_default_ingress_ports.development
-          | combine(ingress_ports.development, recursive=true) 
+          | combine(ingress_ports.development | default({}), recursive=true) 
           | combine(_ingress_conf_base_external_ports) }}"
 
 # Production environment ports
@@ -103,7 +103,7 @@
     - name: Set production http port
       tags: always
       set_fact: 
-        _ingress_conf_external_ports_ingress_http: "{{ ingress_ports.production.ingress_http or ingress_http_external_prod_port }}"
+        _ingress_conf_external_ports_ingress_http: "{{ ingress_ports.production.ingress_http | default(ingress_http_external_prod_port) }}"
       when: "ingress_ports.production.ingress_http is defined and 'omit' not in (ingress_ports.production.ingress_http | string)"
 
     - name: Set production http port
@@ -115,7 +115,7 @@
     - name: Set production https port
       tags: always
       set_fact: 
-        _ingress_conf_external_ports_ingress_https: "{{ ingress_ports.production.ingress_https or ingress_https_external_prod_port }}"
+        _ingress_conf_external_ports_ingress_https: "{{ ingress_ports.production.ingress_https | default(ingress_https_external_prod_port) }}"
       when: "ingress_ports.production.ingress_https is defined and 'omit' not in (ingress_ports.production.ingress_https | string)"
 
     - name: Set production https port
@@ -132,7 +132,7 @@
           ingress_https: "{{ _ingress_conf_external_ports_ingress_https }}"
       set_fact:
         external_ports: "{{ _ingress_conf_default_ingress_ports.production
-          | combine(ingress_ports.production, recursive=true) 
+          | combine(ingress_ports.production | default({}), recursive=true) 
           | combine(_ingress_conf_base_external_ports) }}"
 
 
@@ -167,6 +167,19 @@
       notify:
         - restart_ingress_service
 
+    - name: Install ingress config from redirect template
+      template:
+        src: "templates/redirect.conf.j2"
+        dest: "{{ ingress_conf_path }}/{{ ingress_conf_app_name | default(app_name) }}-ingress.conf"
+        owner: "{{ item.owner | default('root') }}"
+        group: "{{ item.group | default( item.owner | default('root') ) }}"
+        mode: "{{ item.mode | default('0600') }}"
+      no_log: "{{ item.no_log | default(false) }}"
+      when: (item.state is not defined or item.state != 'absent') and item.name == 'redirect'
+      loop: "{{ ingress_conf_templates }}"
+      notify:
+        - restart_ingress_service
+
     - name: Install ingress config from default template
       template:
         src: "templates/ingress.conf.j2"
@@ -188,7 +201,7 @@
         group: "{{ item.group | default( item.owner | default('root') ) }}"
         mode: "{{ item.mode | default('0600') }}"
       no_log: "{{ item.no_log | default(false) }}"
-      when: (item.state is not defined or item.state != 'absent') and item.name != 'default'
+      when: (item.state is not defined or item.state != 'absent') and item.name != 'default' and item.name != 'redirect'
       loop: "{{ ingress_conf_templates }}"
       notify:
         - restart_ingress_service

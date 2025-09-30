@@ -1,7 +1,7 @@
 galaxy_info:
   author: haxwithaxe
   namespace: haxwithaxe
-  description: 
+  description: Deploy ingress configs.
 
   license: GPL-3.0-only
 
@@ -11,13 +11,17 @@ galaxy_info:
     - name: Debian
       versions:
         - 11
+        - 12
+        - 13
     - name: Ubuntu
       versions:
         - 22.04
+        - 24.04
 
-  galaxy_tags: 
-    - ubuntu
-    - docker
+  galaxy_tags:
+    - ingress
+    - nginx
     - system
+    - ubuntu
 
 dependencies: []

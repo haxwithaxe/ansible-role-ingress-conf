@@ -57,5 +57,5 @@
     - name: Assert config from default template is correct
       assert:
         that:
-          - _ingress_conf.stat.checksum == "1184c8a05fe2aa0a8353de235d7a8204d2460bbd"
+          - _ingress_conf.stat.checksum == "a6cb5c5208646ff0d579de1bba44ebef96ed76d6"
 

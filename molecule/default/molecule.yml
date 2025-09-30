@@ -4,11 +4,11 @@ dependency:
 driver:
   name: docker
 platforms:
-  - name: debian-12
-    image: geerlingguy/docker-debian12-ansible
+  - name: debian-13
+    image: geerlingguy/docker-debian13-ansible
     pre_build_image: true
-  - name: ubuntu-22.04
-    image: geerlingguy/docker-ubuntu2204-ansible
+  - name: ubuntu-24.04
+    image: geerlingguy/docker-ubuntu2404-ansible
     pre_build_image: true
 provisioner:
   name: ansible
