@@ -4,8 +4,13 @@ server {
     listen {{ listen_ports.ingress_http }};
     listen [::]:{{ listen_ports.ingress_http }};
 
-    return 301 {{ item.scheme | default('https') }}://$http_host:{{ external_ports.app_http }}$request_uri$is_args$query_string;
+{%      if ingress_conf_domains %}
+    server_name {{ ingress_conf_domains | join(' ') }};
+{%      else %}
+    server_name {{ ingress_conf_subdomain | default(ingress_conf_app_name) }}.*;
+{%      endif %}
 
+    return 301 {{ item.scheme | default('https') }}://$host:{{ external_ports.app_http }}$request_uri$is_args$query_string;
 }
 {% endif %}  {# end if ingress_conf_http_block #}
 
@@ -15,7 +20,13 @@ server {
     listen {{ listen_ports.ingress_https }} ssl;
     listen [::]:{{ listen_ports.ingress_https }} ssl;
 
-    return 301 {{ item.scheme | default('https') }}://$http_host:{{ external_ports.app_http }}$request_uri$is_args$query_string;
+{%     if ingress_conf_domains %}
+    server_name {{ ingress_conf_domains | join(' ') }};
+{%     else %}
+    server_name {{ ingress_conf_subdomain | default(ingress_conf_app_name) }}.*;
+{%     endif %}
+
+    return 301 {{ item.scheme | default('https') }}://$host:{{ external_ports.app_http }}$request_uri$is_args$query_string;
 
 }
 {% endif %}  {# end if ingress_conf_https_block #}
