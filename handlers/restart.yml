@@ -10,10 +10,11 @@
   shell: "docker service update --force {{ ingress_conf_service_name | default(ingress_service_name) }}"
   when: ingress_service_type == 'docker-service'
 
+# Default option
 - name: Restart ingress service for type 'docker-container'
   ansible.builtin.command:
     cmd: "docker restart {{ ingress_conf_service_name | default(ingress_service_name) }}"
-  when: ingress_service_type == 'docker-container'
+  when: ingress_service_type != 'dummy' and ingress_service_type != 'docker-service' and ingress_service_type != 'system'
 
 # For the purposes of testing
 - name: Restart a dummy service for type 'dummy'
