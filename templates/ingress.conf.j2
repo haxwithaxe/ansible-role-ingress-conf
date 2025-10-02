@@ -13,9 +13,9 @@ server {
 {%      if ingress_conf_redirect_http_to_https %}
     location / {
 {%          if external_ports.ingress_https != 443 %}
-        return 301 https://$http_host:{{ external_ports.ingress_https }}$request_uri$is_args$query_string;
+        return 301 https://$host:{{ external_ports.ingress_https }}$request_uri$is_args$query_string;
 {%          else %}
-        return 301 https://$http_host$request_uri$is_args$query_string;
+        return 301 https://$host$request_uri$is_args$query_string;
 {%          endif %}
     }
 {%      elif ingress_conf_locations_http_only %}
